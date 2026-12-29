@@ -141,6 +141,31 @@ func (dates Dates) StringArray() []string {
 	return ret
 }
 
+// Merge returns the distinct calendar dates from dates followed by other.
+// It preserves the first occurrence of each date (as defined by Date.IsEqual),
+// without modifying either input.
+func (dates Dates) Merge(other Dates) Dates {
+	type calendarDate struct {
+		year  int
+		month time.Month
+		day   int
+	}
+	result := make(Dates, 0, len(dates)+len(other))
+	seen := make(map[calendarDate]struct{}, len(dates)+len(other))
+	for _, list := range []Dates{dates, other} {
+		for _, date := range list {
+			year, month, day := date.Date()
+			key := calendarDate{year, month, day}
+			if _, exists := seen[key]; exists {
+				continue
+			}
+			seen[key] = struct{}{}
+			result = append(result, date)
+		}
+	}
+	return result
+}
+
 func (d Dates) Len() int {
 	return len(d)
 }
